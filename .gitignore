@@ -1,7 +1,4 @@
-# macOS / OS
-.DS_Store
-
-# Python-generated files
+# Python
 __pycache__/
 *.py[oc]
 build/
@@ -12,7 +9,10 @@ wheels/
 # Virtual environments
 .venv/
 
-# Large experiment data & binary checkpoints (generated on server)
+# macOS
+.DS_Store
+
+# Large dataset slides, extracted features, and model checkpoints
 experimento_slic_mil/data/raw_wsi/*.svs
 experimento_slic_mil/data/raw_wsi/*.svs.part
 experimento_slic_mil/data/features_baseline/*.pt
