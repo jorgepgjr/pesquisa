@@ -1,0 +1,20 @@
+# macOS / OS
+.DS_Store
+
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+
+# Large experiment data & binary checkpoints (generated on server)
+experimento_slic_mil/data/raw_wsi/*.svs
+experimento_slic_mil/data/raw_wsi/*.svs.part
+experimento_slic_mil/data/features_baseline/*.pt
+experimento_slic_mil/data/features_slic/*.pt
+experimento_slic_mil/outputs/checkpoints/*.pt
