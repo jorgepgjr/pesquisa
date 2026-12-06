@@ -291,18 +291,41 @@ def build_results_summary_markdown(
     visual_files = sorted(p.name for p in visual_slic_dir.glob("*.png"))
     heatmap_files = sorted(p.name for p in heatmaps_dir.glob("*.png"))
 
+    extraction_mode = str(slic_metrics.get("extraction_mode", config.EXTRACTION_MODE))
+    device_desc = str(slic_metrics.get("device", config.get_device_description()))
+    seed_val = baseline_metrics.get("seed", config.SEED)
+    epochs_val = baseline_metrics.get("epochs", config.MIL_EPOCHS)
+
     lines = [
         "# Relatório Comparativo — TCGA-RCC: Grade Fixa (Baseline) vs. SLIC Superpixels em Gated ABMIL",
         "",
-        "## 1. Configuração Experimental",
-        f"- **Classes:** `{', '.join(config.CLASSES)}`",
-        f"- **Total de Lâminas (1 por paciente):** {len(splits_df)} "
-        f"(train={split_counts.get('train', 0)}, val={split_counts.get('val', 0)}, "
-        f"test={split_counts.get('test', 0)})",
-        f"- **Seed:** `{baseline_metrics.get('seed', config.SEED)}`",
-        f"- **Extrator de Features:** ResNet-50 truncada (`layer3`, 1024-d, ImageNet)",
-        f"- **Modo de Extração SLIC:** `{slic_metrics.get('extraction_mode', config.EXTRACTION_MODE)}`",
-        f"- **Dispositivo:** `{slic_metrics.get('device', config.get_device_description())}`",
+        "## 1. Configuração Experimental e Parâmetros Utilizados",
+        "",
+        "| Categoria | Parâmetro | Valor Utilizado | Explicação Simples |",
+        "| :--- | :--- | :---: | :--- |",
+        f"| **Dataset** | `CLASSES` | `{', '.join(config.CLASSES)}` | Os 3 subtipos de carcinoma renal do TCGA-RCC (`KIRC` = células claras, `KIRP` = papilar, `KICH` = cromófobo). |",
+        f"| **Dataset** | `SAMPLES_PER_CLASS` | `{config.SAMPLES_PER_CLASS}` (total: `{len(splits_df)}`) | Quantidade de lâminas baixadas por classe, garantindo estritamente 1 lâmina por paciente. |",
+        f"| **Dataset** | `Splits (train / val / test)` | `{split_counts.get('train', 0)} / {split_counts.get('val', 0)} / {split_counts.get('test', 0)}` (`{int(config.TRAIN_RATIO*100)}%/{int(config.VAL_RATIO*100)}%/{int(config.TEST_RATIO*100)}%`) | Divisão estratificada por classe e agrupada por `patient_id` (zero vazamento de pacientes entre splits). |",
+        f"| **Dataset** | `MIN / MAX_FILE_SIZE` | `{config.MIN_FILE_SIZE_BYTES // (1024**2)} MB – {config.MAX_FILE_SIZE_BYTES // (1024**2)} MB` | Faixa de tamanho usada na API do GDC (ordenada do menor para o maior) para manter o piloto viável. |",
+        f"| **Reprodutibilidade** | `SEED` | `{seed_val}` | Semente fixa aplicada em Python, NumPy e PyTorch para resultados reprodutíveis em ambos os pipelines. |",
+        f"| **WSI & Baseline** | `TARGET_MAGNIFICATION` | `{config.TARGET_MAGNIFICATION:g}x` | Nível de zoom em que os recortes celulares são extraídos da WSI para alimentar a rede neural. |",
+        f"| **WSI & Baseline** | `PATCH_SIZE` | `{config.PATCH_SIZE}×{config.PATCH_SIZE}` px | Dimensão quadrada de entrada de cada patch enviado à ResNet-50 (tanto no Baseline quanto no SLIC). |",
+        f"| **WSI & Baseline** | `TISSUE_THRESHOLD` | `{config.TISSUE_THRESHOLD:.0%}` | Fração mínima de tecido na máscara HSV/Otsu para um patch da grade fixa ser mantido (descarta fundo branco). |",
+        f"| **WSI & Baseline** | `BACKGROUND_COLOR` | `RGB {config.BACKGROUND_COLOR}` | Cor cinza-claro de fundo usada para preencher bordas (padding) ou pixels externos ao polígono no `masked_bbox`. |",
+        f"| **SLIC** | `SLIC_MAGNIFICATION` | `{config.SLIC_MAGNIFICATION:g}x` | Baixa resolução usada para segmentar os superpixels sem estourar memória RAM, antes de projetar para `20x`. |",
+        f"| **SLIC** | `SLIC_N_SEGMENTS` | `{config.SLIC_N_SEGMENTS}` | Número alvo aproximado de superpixels espalhados dentro da máscara de tecido da lâmina. |",
+        f"| **SLIC** | `SLIC_COMPACTNESS` | `{config.SLIC_COMPACTNESS:g}` | Equilíbrio entre regularidade espacial (mais alto = formas mais quadradas) e aderência às bordas de cor (mais baixo = mais orgânico). |",
+        f"| **SLIC** | `SLIC_MIN_AREA_RATIO` | `{config.SLIC_MIN_AREA_RATIO:.0%}` | Descarta fragmentos residuais cuja área seja menor que 15% da área mediana dos superpixels da lâmina. |",
+        f"| **SLIC** | `EXTRACTION_MODE` | `{extraction_mode}` | Estratégia para converter o superpixel em `224×224`: `centroid_crop` recorta ao redor do centroide em `20x`; `masked_bbox` mascara a bounding box e redimensiona. |",
+        f"| **Feature Extractor** | `Backbone` | `ResNet-50 (ImageNet, layer3)` | Rede pré-treinada congelada (`.eval()`, sem gradientes), truncada no 3º bloco residual + pooling global. |",
+        f"| **Feature Extractor** | `FEATURE_DIM` | `{config.FEATURE_DIM}` | Tamanho do vetor numérico (embedding) gerado para cada patch ou superpixel. |",
+        f"| **Hardware** | `DEVICE / BATCH / WORKERS` | `{device_desc}` / `{config.BATCH_SIZE}` / `{config.NUM_WORKERS}` | Dispositivo detectado automaticamente, tamanho de lote na extração e threads paralelas de leitura no OpenSlide. |",
+        f"| **ABMIL** | `MIL_HIDDEN_DIM` | `{config.MIL_HIDDEN_DIM}` | Dimensão da camada linear de projeção (`1024 → 512` + `ReLU`) que comprime os embeddings antes da atenção. |",
+        f"| **ABMIL** | `MIL_ATTN_DIM` | `{config.MIL_ATTN_DIM}` | Dimensão interna dos ramos de *Gated Attention* ($V$ `tanh` e $U$ `sigmoid`, `512 → 256 → 1`). |",
+        f"| **ABMIL** | `MIL_DROPOUT` | `{config.MIL_DROPOUT}` | Taxa de *dropout* (25%) aplicada após a projeção para reduzir *overfitting* em coortes pequenas. |",
+        f"| **ABMIL** | `MIL_EPOCHS` | `{epochs_val}` | Quantidade total de épocas de treinamento sobre o conjunto `train` (melhor checkpoint salvo por maior `val` AUC-ROC). |",
+        f"| **ABMIL** | `Otimizador / LR / WD` | `AdamW` / `{config.MIL_LR:.0e}` / `{config.MIL_WEIGHT_DECAY:.0e}` | Algoritmo de atualização de pesos, taxa de aprendizado (*learning rate*) e regularização L2 (*weight decay*). |",
+        "| **ABMIL** | `Função de Perda` | `CrossEntropyLoss (balanceada)` | Entropia cruzada multiclasse ponderada inversamente pela frequência de cada classe no conjunto de treino. |",
         "",
         "## 2. Tabela Comparativa Final (Conjunto de Teste)",
         "",

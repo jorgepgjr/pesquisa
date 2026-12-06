@@ -127,6 +127,8 @@ def evaluate_bags(
         _ = model(warm_feat)
         if device.type == "cuda":
             torch.cuda.synchronize()
+        elif device.type == "mps":
+            torch.mps.synchronize()
 
     for bag in bags:
         feats = bag["features"].to(device)
@@ -135,10 +137,14 @@ def evaluate_bags(
         if measure_timing:
             if device.type == "cuda":
                 torch.cuda.synchronize()
+            elif device.type == "mps":
+                torch.mps.synchronize()
             t0 = time.perf_counter()
             logits, _ = model(feats)
             if device.type == "cuda":
                 torch.cuda.synchronize()
+            elif device.type == "mps":
+                torch.mps.synchronize()
             inference_times_ms.append((time.perf_counter() - t0) * 1000.0)
         else:
             logits, _ = model(feats)

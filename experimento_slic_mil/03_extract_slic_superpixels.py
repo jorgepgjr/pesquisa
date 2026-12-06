@@ -9,6 +9,7 @@ mode, and saves SLIC boundary overlays for the first 2 slides per class.
 from __future__ import annotations
 
 import argparse
+import gc
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -69,13 +70,19 @@ def compute_slic_superpixels(
     if not np.any(tissue_mask):
         return np.zeros(tissue_mask.shape, dtype=np.int32), []
 
+    # Convert RGB -> CIE L*a*b* via OpenCV (identical scale L:[0,100], a,b:[-127,127]
+    # to skimage.color.rgb2lab, while avoiding macOS arm64 Apple Accelerate BLAS segfaults)
+    lab_low = cv2.cvtColor(rgb_low.astype(np.float32) / 255.0, cv2.COLOR_RGB2LAB).astype(
+        np.float64
+    )
+
     raw_labels = slic(
-        rgb_low,
+        lab_low,
         n_segments=n_segments,
         compactness=compactness,
         mask=tissue_mask,
         start_label=1,
-        convert2lab=True,
+        convert2lab=False,
         channel_axis=-1,
     ).astype(np.int32)
 
@@ -266,6 +273,7 @@ def extract_slic_for_slide(
     slide_path: Path,
     extractor: ResNet50FeatureExtractor,
     mode: Literal["centroid_crop", "masked_bbox"] = config.EXTRACTION_MODE,
+    n_segments: int = config.SLIC_N_SEGMENTS,
     batch_size: int = config.BATCH_SIZE,
     num_workers: int = config.NUM_WORKERS,
 ) -> tuple[dict[str, object], np.ndarray]:
@@ -286,7 +294,7 @@ def extract_slic_for_slide(
             downsample_low_x=low_data.downsample_low_x,
             downsample_low_y=low_data.downsample_low_y,
             downsample_20x=low_data.downsample_20x,
-            n_segments=config.SLIC_N_SEGMENTS,
+            n_segments=n_segments,
             compactness=config.SLIC_COMPACTNESS,
             min_area_ratio=config.SLIC_MIN_AREA_RATIO,
         )
@@ -340,6 +348,7 @@ def extract_slic_for_slide(
         "label_ids": torch.from_numpy(label_ids),  # Tensor[M] int32 matching labels_map
         "bboxes_20x": torch.from_numpy(bboxes_20x),  # Tensor[M, 4] at 20x
         "mode": mode,
+        "n_segments_target": int(n_segments),
         "extraction_time_sec": float(elapsed),
         "downsample_20x": float(low_data.downsample_20x),
         "downsample_low": float(low_data.downsample_low),
@@ -353,15 +362,17 @@ def run_slic_extraction(
     splits_csv: Path = config.SPLITS_CSV,
     raw_wsi_dir: Path = config.RAW_WSI_DIR,
     output_dir: Path = config.FEATURES_SLIC_DIR,
-    visual_dir: Path = config.VISUAL_SLIC_DIR,
+    visual_dir: Path | None = config.VISUAL_SLIC_DIR,
     mode: Literal["centroid_crop", "masked_bbox"] = config.EXTRACTION_MODE,
+    n_segments: int = config.SLIC_N_SEGMENTS,
     overwrite: bool = False,
     pretrained: bool = True,
 ) -> None:
-    """Run SLIC superpixels feature extraction for all slides and save 6 boundary visuals."""
+    """Run SLIC superpixels feature extraction for all slides and optionally save 6 boundary visuals."""
     config.set_seed(config.SEED)
     output_dir.mkdir(parents=True, exist_ok=True)
-    visual_dir.mkdir(parents=True, exist_ok=True)
+    if visual_dir is not None:
+        visual_dir.mkdir(parents=True, exist_ok=True)
 
     if not splits_csv.exists():
         raise FileNotFoundError(
@@ -369,22 +380,27 @@ def run_slic_extraction(
         )
 
     splits_df = pd.read_csv(splits_csv)
-    visual_ids = select_visual_slide_ids(splits_df, per_class=2)
+    visual_ids = select_visual_slide_ids(splits_df, per_class=2) if visual_dir is not None else set()
 
     print(
-        f"[SLIC] Mode: {mode} | Device: {config.get_device_description()} | "
+        f"[SLIC] Mode: {mode} | n_segments: {n_segments} | Out: {output_dir.name} | "
+        f"Device: {config.get_device_description()} | "
         f"Batch size: {config.BATCH_SIZE} | Workers: {config.NUM_WORKERS}"
     )
     extractor = ResNet50FeatureExtractor(device=config.DEVICE, pretrained=pretrained)
 
     sp_counts: list[int] = []
-    for row in tqdm(splits_df.itertuples(index=False), total=len(splits_df), desc="SLIC Superpixels"):
+    for idx, row in enumerate(
+        tqdm(splits_df.itertuples(index=False), total=len(splits_df), desc=f"SLIC-{n_segments}-{mode}")
+    ):
         slide_id = str(row.slide_id)
         label = str(row.label)
         out_path = output_dir / f"{slide_id}.pt"
-        vis_path = visual_dir / f"{slide_id}_slic.png"
+        vis_path = (visual_dir / f"{slide_id}_slic.png") if visual_dir is not None else None
 
-        need_visual = slide_id in visual_ids and (overwrite or not vis_path.exists())
+        need_visual = (
+            vis_path is not None and slide_id in visual_ids and (overwrite or not vis_path.exists())
+        )
         if out_path.exists() and not overwrite and not need_visual:
             existing = torch.load(out_path, map_location="cpu", weights_only=False)
             sp_counts.append(int(existing["features"].shape[0]))
@@ -395,12 +411,13 @@ def run_slic_extraction(
             slide_path=slide_path,
             extractor=extractor,
             mode=mode,
+            n_segments=n_segments,
         )
         torch.save(payload, out_path)
         n_sp = int(payload["features"].shape[0])  # type: ignore[union-attr]
         sp_counts.append(n_sp)
 
-        if slide_id in visual_ids:
+        if vis_path is not None and slide_id in visual_ids:
             save_slic_overlay_figure(
                 rgb_low=rgb_low,
                 labels_map=payload["labels_map"],  # type: ignore[arg-type]
@@ -410,9 +427,16 @@ def run_slic_extraction(
                 out_path=vis_path,
             )
 
+        if (idx + 1) % 6 == 0:
+            gc.collect()
+            if config.DEVICE == "mps":
+                torch.mps.empty_cache()
+            elif config.DEVICE == "cuda":
+                torch.cuda.empty_cache()
+
     counts = np.asarray(sp_counts, dtype=np.float64)
     print(
-        f"\n[SLIC DONE] Processed {len(counts)} slides (mode={mode}) | "
+        f"\n[SLIC DONE] Processed {len(counts)} slides (mode={mode}, n_segments={n_segments}) | "
         f"Superpixels/slide: mean={counts.mean():.1f}, std={counts.std():.1f}, "
         f"min={int(counts.min())}, max={int(counts.max())}"
     )
@@ -430,6 +454,23 @@ def parse_args() -> argparse.Namespace:
         help="Superpixel-to-patch extraction strategy.",
     )
     parser.add_argument(
+        "--n-segments",
+        type=int,
+        default=config.SLIC_N_SEGMENTS,
+        help="Target number of SLIC superpixels per WSI.",
+    )
+    parser.add_argument(
+        "--output-dir",
+        type=Path,
+        default=config.FEATURES_SLIC_DIR,
+        help="Output directory for .pt feature tensors.",
+    )
+    parser.add_argument(
+        "--no-visuals",
+        action="store_true",
+        help="Skip generating SLIC boundary overlay PNGs.",
+    )
+    parser.add_argument(
         "--overwrite",
         action="store_true",
         help="Re-extract features and visuals even if files already exist.",
@@ -439,7 +480,13 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
-    run_slic_extraction(mode=args.mode, overwrite=args.overwrite)
+    run_slic_extraction(
+        output_dir=args.output_dir,
+        visual_dir=None if args.no_visuals else config.VISUAL_SLIC_DIR,
+        mode=args.mode,
+        n_segments=args.n_segments,
+        overwrite=args.overwrite,
+    )
 
 
 if __name__ == "__main__":

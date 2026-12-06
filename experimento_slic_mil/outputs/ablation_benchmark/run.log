@@ -1,0 +1,92 @@
+=== Unattended SLIC Ablation + 5-Family MIL Benchmark ===
+Device: mps (Apple Silicon GPU) | Folds: 5 | Epochs: 40
+Models: abmil, clam_sb, dtfd, transmil, mambamil
+Representations: baseline_grid, slic_500_centroid, slic_500_masked_bbox, slic_1000_centroid, slic_1500_centroid
+[Stage A] baseline_grid: already complete (36/36 .pt files).
+[Stage A] slic_500_centroid: already complete (36/36 .pt files).
+[Stage A OK] slic_500_centroid: 36 slides verified | mean=493.2 ± 8.7 instances (min=459, max=500)
+
+[Stage A] Extracting slic_500_masked_bbox (mode=masked_bbox, n_segments=500) -> /Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/data/features_slic_500_masked_bbox
+[SLIC] Mode: masked_bbox | n_segments: 500 | Out: features_slic_500_masked_bbox | Device: mps (Apple Silicon GPU) | Batch size: 64 | Workers: 8
+SLIC-500-masked_bbox:   0%|          | 0/36 [00:00<?, ?it/s]SLIC-500-masked_bbox:   3%|▎         | 1/36 [00:27<15:51, 27.18s/it]SLIC-500-masked_bbox:   6%|▌         | 2/36 [00:46<12:55, 22.81s/it]SLIC-500-masked_bbox:   8%|▊         | 3/36 [01:14<13:43, 24.94s/it]SLIC-500-masked_bbox:  11%|█         | 4/36 [01:41<13:51, 25.98s/it]SLIC-500-masked_bbox:  14%|█▍        | 5/36 [02:01<12:14, 23.69s/it]SLIC-500-masked_bbox:  17%|█▋        | 6/36 [02:36<13:48, 27.63s/it]SLIC-500-masked_bbox:  19%|█▉        | 7/36 [03:11<14:30, 30.02s/it]SLIC-500-masked_bbox:  22%|██▏       | 8/36 [03:45<14:30, 31.10s/it]SLIC-500-masked_bbox:  25%|██▌       | 9/36 [04:27<15:37, 34.71s/it]SLIC-500-masked_bbox:  28%|██▊       | 10/36 [05:05<15:24, 35.57s/it]SLIC-500-masked_bbox:  31%|███       | 11/36 [05:47<15:42, 37.69s/it]SLIC-500-masked_bbox:  33%|███▎      | 12/36 [06:23<14:51, 37.17s/it]/Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/.venv/lib/python3.12/site-packages/scipy/_lib/_util.py:306: UserWarning: One of the clusters is empty. Re-run kmeans with a different initialization.
+  return fun(*args, **kwargs)
+SLIC-500-masked_bbox:  36%|███▌      | 13/36 [06:49<12:53, 33.62s/it]SLIC-500-masked_bbox:  39%|███▉      | 14/36 [07:03<10:08, 27.67s/it]SLIC-500-masked_bbox:  42%|████▏     | 15/36 [07:29<09:31, 27.22s/it]SLIC-500-masked_bbox:  44%|████▍     | 16/36 [07:57<09:09, 27.49s/it]SLIC-500-masked_bbox:  47%|████▋     | 17/36 [08:12<07:30, 23.74s/it]SLIC-500-masked_bbox:  50%|█████     | 18/36 [08:42<07:39, 25.51s/it]SLIC-500-masked_bbox:  53%|█████▎    | 19/36 [09:13<07:44, 27.30s/it]SLIC-500-masked_bbox:  56%|█████▌    | 20/36 [09:49<07:56, 29.75s/it]SLIC-500-masked_bbox:  58%|█████▊    | 21/36 [10:06<06:30, 26.03s/it]SLIC-500-masked_bbox:  61%|██████    | 22/36 [10:30<05:55, 25.36s/it]SLIC-500-masked_bbox:  64%|██████▍   | 23/36 [11:05<06:07, 28.24s/it]SLIC-500-masked_bbox:  67%|██████▋   | 24/36 [11:40<06:04, 30.41s/it]SLIC-500-masked_bbox:  69%|██████▉   | 25/36 [11:59<04:54, 26.78s/it]SLIC-500-masked_bbox:  72%|███████▏  | 26/36 [12:24<04:24, 26.48s/it]SLIC-500-masked_bbox:  75%|███████▌  | 27/36 [13:02<04:28, 29.79s/it]SLIC-500-masked_bbox:  78%|███████▊  | 28/36 [13:47<04:35, 34.44s/it]SLIC-500-masked_bbox:  81%|████████  | 29/36 [14:36<04:31, 38.73s/it]SLIC-500-masked_bbox:  83%|████████▎ | 30/36 [15:19<03:59, 39.97s/it]SLIC-500-masked_bbox:  86%|████████▌ | 31/36 [15:49<03:05, 37.08s/it]SLIC-500-masked_bbox:  89%|████████▉ | 32/36 [16:35<02:39, 39.76s/it]SLIC-500-masked_bbox:  92%|█████████▏| 33/36 [17:01<01:46, 35.50s/it]SLIC-500-masked_bbox:  94%|█████████▍| 34/36 [17:38<01:12, 36.20s/it]SLIC-500-masked_bbox:  97%|█████████▋| 35/36 [18:22<00:38, 38.43s/it]SLIC-500-masked_bbox: 100%|██████████| 36/36 [18:59<00:00, 37.98s/it]SLIC-500-masked_bbox: 100%|██████████| 36/36 [18:59<00:00, 31.65s/it]
+
+[SLIC DONE] Processed 36 slides (mode=masked_bbox, n_segments=500) | Superpixels/slide: mean=493.2, std=8.7, min=459, max=500
+[Stage A OK] slic_500_masked_bbox: 36 slides verified | mean=493.2 ± 8.7 instances (min=459, max=500)
+
+[Stage A] Extracting slic_1000_centroid (mode=centroid_crop, n_segments=1000) -> /Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/data/features_slic_1000_centroid
+[SLIC] Mode: centroid_crop | n_segments: 1000 | Out: features_slic_1000_centroid | Device: mps (Apple Silicon GPU) | Batch size: 64 | Workers: 8
+SLIC-1000-centroid_crop:   0%|          | 0/36 [00:00<?, ?it/s]SLIC-1000-centroid_crop:   3%|▎         | 1/36 [00:20<11:45, 20.15s/it]SLIC-1000-centroid_crop:   6%|▌         | 2/36 [00:38<10:39, 18.80s/it]SLIC-1000-centroid_crop:   8%|▊         | 3/36 [01:00<11:16, 20.51s/it]SLIC-1000-centroid_crop:  11%|█         | 4/36 [01:19<10:32, 19.76s/it]SLIC-1000-centroid_crop:  14%|█▍        | 5/36 [01:39<10:18, 19.95s/it]SLIC-1000-centroid_crop:  17%|█▋        | 6/36 [02:04<10:48, 21.63s/it]SLIC-1000-centroid_crop:  19%|█▉        | 7/36 [02:27<10:38, 22.03s/it]SLIC-1000-centroid_crop:  22%|██▏       | 8/36 [02:50<10:29, 22.49s/it]SLIC-1000-centroid_crop:  25%|██▌       | 9/36 [03:09<09:34, 21.29s/it]SLIC-1000-centroid_crop:  28%|██▊       | 10/36 [03:33<09:38, 22.23s/it]SLIC-1000-centroid_crop:  31%|███       | 11/36 [03:52<08:53, 21.34s/it]SLIC-1000-centroid_crop:  33%|███▎      | 12/36 [04:17<08:56, 22.37s/it]SLIC-1000-centroid_crop:  36%|███▌      | 13/36 [04:40<08:36, 22.46s/it]SLIC-1000-centroid_crop:  39%|███▉      | 14/36 [04:54<07:21, 20.09s/it]SLIC-1000-centroid_crop:  42%|████▏     | 15/36 [05:15<07:06, 20.30s/it]SLIC-1000-centroid_crop:  44%|████▍     | 16/36 [05:33<06:33, 19.65s/it]SLIC-1000-centroid_crop:  47%|████▋     | 17/36 [05:51<06:03, 19.12s/it]SLIC-1000-centroid_crop:  50%|█████     | 18/36 [06:15<06:08, 20.48s/it]SLIC-1000-centroid_crop:  53%|█████▎    | 19/36 [06:37<05:55, 20.94s/it]SLIC-1000-centroid_crop:  56%|█████▌    | 20/36 [06:59<05:42, 21.38s/it]SLIC-1000-centroid_crop:  58%|█████▊    | 21/36 [07:19<05:13, 20.93s/it]SLIC-1000-centroid_crop:  61%|██████    | 22/36 [07:40<04:50, 20.75s/it]SLIC-1000-centroid_crop:  64%|██████▍   | 23/36 [08:00<04:28, 20.65s/it]SLIC-1000-centroid_crop:  67%|██████▋   | 24/36 [08:26<04:28, 22.34s/it]SLIC-1000-centroid_crop:  69%|██████▉   | 25/36 [08:44<03:50, 20.93s/it]SLIC-1000-centroid_crop:  72%|███████▏  | 26/36 [09:07<03:34, 21.46s/it]SLIC-1000-centroid_crop:  75%|███████▌  | 27/36 [09:31<03:20, 22.22s/it]SLIC-1000-centroid_crop:  78%|███████▊  | 28/36 [09:58<03:09, 23.63s/it]SLIC-1000-centroid_crop:  81%|████████  | 29/36 [10:23<02:49, 24.25s/it]SLIC-1000-centroid_crop:  83%|████████▎ | 30/36 [10:49<02:27, 24.65s/it]SLIC-1000-centroid_crop:  86%|████████▌ | 31/36 [11:10<01:57, 23.54s/it]SLIC-1000-centroid_crop:  89%|████████▉ | 32/36 [11:34<01:34, 23.62s/it]SLIC-1000-centroid_crop:  92%|█████████▏| 33/36 [11:52<01:06, 22.11s/it]SLIC-1000-centroid_crop:  94%|█████████▍| 34/36 [12:09<00:41, 20.59s/it]SLIC-1000-centroid_crop:  97%|█████████▋| 35/36 [12:28<00:20, 20.13s/it]SLIC-1000-centroid_crop: 100%|██████████| 36/36 [12:48<00:00, 20.04s/it]SLIC-1000-centroid_crop: 100%|██████████| 36/36 [12:48<00:00, 21.35s/it]
+
+[SLIC DONE] Processed 36 slides (mode=centroid_crop, n_segments=1000) | Superpixels/slide: mean=991.0, std=9.5, min=950, max=1000
+[Stage A OK] slic_1000_centroid: 36 slides verified | mean=991.0 ± 9.5 instances (min=950, max=1000)
+
+[Stage A] Extracting slic_1500_centroid (mode=centroid_crop, n_segments=1500) -> /Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/data/features_slic_1500_centroid
+[SLIC] Mode: centroid_crop | n_segments: 1500 | Out: features_slic_1500_centroid | Device: mps (Apple Silicon GPU) | Batch size: 64 | Workers: 8
+SLIC-1500-centroid_crop:   0%|          | 0/36 [00:00<?, ?it/s]SLIC-1500-centroid_crop:   3%|▎         | 1/36 [00:28<16:51, 28.90s/it]SLIC-1500-centroid_crop:   6%|▌         | 2/36 [00:55<15:31, 27.41s/it]SLIC-1500-centroid_crop:   8%|▊         | 3/36 [01:27<16:11, 29.45s/it]SLIC-1500-centroid_crop:  11%|█         | 4/36 [01:53<15:07, 28.36s/it]SLIC-1500-centroid_crop:  14%|█▍        | 5/36 [02:22<14:41, 28.44s/it]SLIC-1500-centroid_crop:  17%|█▋        | 6/36 [02:56<15:11, 30.38s/it]SLIC-1500-centroid_crop:  19%|█▉        | 7/36 [03:28<14:54, 30.85s/it]SLIC-1500-centroid_crop:  22%|██▏       | 8/36 [04:02<14:49, 31.78s/it]SLIC-1500-centroid_crop:  25%|██▌       | 9/36 [04:29<13:42, 30.46s/it]SLIC-1500-centroid_crop:  28%|██▊       | 10/36 [05:03<13:35, 31.38s/it]SLIC-1500-centroid_crop:  31%|███       | 11/36 [05:30<12:34, 30.20s/it]SLIC-1500-centroid_crop:  33%|███▎      | 12/36 [06:04<12:29, 31.21s/it]SLIC-1500-centroid_crop:  36%|███▌      | 13/36 [06:35<11:57, 31.19s/it]SLIC-1500-centroid_crop:  39%|███▉      | 14/36 [06:56<10:18, 28.09s/it]SLIC-1500-centroid_crop:  42%|████▏     | 15/36 [07:26<10:03, 28.76s/it]SLIC-1500-centroid_crop:  44%|████▍     | 16/36 [07:52<09:20, 28.04s/it]SLIC-1500-centroid_crop:  47%|████▋     | 17/36 [08:18<08:36, 27.18s/it]SLIC-1500-centroid_crop:  50%|█████     | 18/36 [08:49<08:34, 28.57s/it]SLIC-1500-centroid_crop:  53%|█████▎    | 19/36 [09:20<08:15, 29.14s/it]SLIC-1500-centroid_crop:  56%|█████▌    | 20/36 [09:51<07:55, 29.74s/it]SLIC-1500-centroid_crop:  58%|█████▊    | 21/36 [10:19<07:17, 29.15s/it]SLIC-1500-centroid_crop:  61%|██████    | 22/36 [10:47<06:42, 28.78s/it]SLIC-1500-centroid_crop:  64%|██████▍   | 23/36 [11:15<06:13, 28.72s/it]SLIC-1500-centroid_crop:  67%|██████▋   | 24/36 [11:50<06:04, 30.37s/it]SLIC-1500-centroid_crop:  69%|██████▉   | 25/36 [12:15<05:16, 28.81s/it]SLIC-1500-centroid_crop:  72%|███████▏  | 26/36 [12:45<04:52, 29.28s/it]SLIC-1500-centroid_crop:  75%|███████▌  | 27/36 [13:18<04:33, 30.39s/it]SLIC-1500-centroid_crop:  78%|███████▊  | 28/36 [13:54<04:16, 32.03s/it]SLIC-1500-centroid_crop:  81%|████████  | 29/36 [14:30<03:52, 33.26s/it]SLIC-1500-centroid_crop:  83%|████████▎ | 30/36 [15:05<03:22, 33.74s/it]SLIC-1500-centroid_crop:  86%|████████▌ | 31/36 [15:34<02:42, 32.40s/it]SLIC-1500-centroid_crop:  89%|████████▉ | 32/36 [16:07<02:09, 32.49s/it]SLIC-1500-centroid_crop:  92%|█████████▏| 33/36 [16:34<01:32, 30.78s/it]SLIC-1500-centroid_crop:  94%|█████████▍| 34/36 [16:59<00:58, 29.14s/it]SLIC-1500-centroid_crop:  97%|█████████▋| 35/36 [17:25<00:28, 28.06s/it]SLIC-1500-centroid_crop: 100%|██████████| 36/36 [17:51<00:00, 27.65s/it]SLIC-1500-centroid_crop: 100%|██████████| 36/36 [17:51<00:00, 29.77s/it]
+
+[SLIC DONE] Processed 36 slides (mode=centroid_crop, n_segments=1500) | Superpixels/slide: mean=1487.8, std=12.4, min=1435, max=1499
+[Stage A OK] slic_1500_centroid: 36 slides verified | mean=1487.8 ± 12.4 instances (min=1435, max=1499)
+
+--- Loading spatially sorted bags for [baseline_grid] ---
+  [01/25] Running abmil     × baseline_grid          (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9201 (fold=0.9622±0.0395) | OOF BalAcc=0.7500 | OOF F1=0.7566 | inf=7.19 ms | cv_time=93.2 s
+  [02/25] Running clam_sb   × baseline_grid          (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9282 (fold=0.9756±0.0247) | OOF BalAcc=0.8333 | OOF F1=0.8347 | inf=6.44 ms | cv_time=112.4 s
+  [03/25] Running dtfd      × baseline_grid          (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9062 (fold=0.9544±0.0395) | OOF BalAcc=0.6389 | OOF F1=0.6275 | inf=7.28 ms | cv_time=127.3 s
+  [04/25] Running transmil  × baseline_grid          (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9421 (fold=0.9711±0.0395) | OOF BalAcc=0.7778 | OOF F1=0.7771 | inf=34.99 ms | cv_time=680.7 s
+  [05/25] Running mambamil  × baseline_grid          (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9213 (fold=0.9378±0.0975) | OOF BalAcc=0.7778 | OOF F1=0.7786 | inf=62.89 ms | cv_time=997.1 s
+
+--- Loading spatially sorted bags for [slic_500_centroid] ---
+  [06/25] Running abmil     × slic_500_centroid      (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9086 (fold=0.9456±0.0477) | OOF BalAcc=0.8056 | OOF F1=0.8024 | inf=3.18 ms | cv_time=59.0 s
+  [07/25] Running clam_sb   × slic_500_centroid      (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9120 (fold=0.9600±0.0356) | OOF BalAcc=0.8056 | OOF F1=0.8095 | inf=3.12 ms | cv_time=72.9 s
+  [08/25] Running dtfd      × slic_500_centroid      (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.8970 (fold=0.9556±0.0427) | OOF BalAcc=0.7222 | OOF F1=0.7226 | inf=4.14 ms | cv_time=65.4 s
+  [09/25] Running transmil  × slic_500_centroid      (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9375 (fold=0.9733±0.0266) | OOF BalAcc=0.8333 | OOF F1=0.8333 | inf=7.22 ms | cv_time=195.4 s
+  [10/25] Running mambamil  × slic_500_centroid      (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.8565 (fold=0.9333±0.0843) | OOF BalAcc=0.6667 | OOF F1=0.6673 | inf=13.29 ms | cv_time=234.0 s
+
+--- Loading spatially sorted bags for [slic_500_masked_bbox] ---
+  [11/25] Running abmil     × slic_500_masked_bbox   (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.7824 (fold=0.7889±0.1335) | OOF BalAcc=0.5000 | OOF F1=0.5084 | inf=3.14 ms | cv_time=60.1 s
+  [12/25] Running clam_sb   × slic_500_masked_bbox   (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.6910 (fold=0.7667±0.1219) | OOF BalAcc=0.4722 | OOF F1=0.4681 | inf=3.06 ms | cv_time=74.0 s
+  [13/25] Running dtfd      × slic_500_masked_bbox   (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.6910 (fold=0.7778±0.1117) | OOF BalAcc=0.4444 | OOF F1=0.4435 | inf=4.12 ms | cv_time=65.2 s
+  [14/25] Running transmil  × slic_500_masked_bbox   (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.6725 (fold=0.7456±0.0854) | OOF BalAcc=0.4167 | OOF F1=0.4140 | inf=7.20 ms | cv_time=194.9 s
+  [15/25] Running mambamil  × slic_500_masked_bbox   (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.7280 (fold=0.7667±0.1654) | OOF BalAcc=0.5278 | OOF F1=0.5299 | inf=13.30 ms | cv_time=234.0 s
+
+--- Loading spatially sorted bags for [slic_1000_centroid] ---
+  [16/25] Running abmil     × slic_1000_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9074 (fold=0.9389±0.0324) | OOF BalAcc=0.7778 | OOF F1=0.7771 | inf=4.67 ms | cv_time=78.2 s
+  [17/25] Running clam_sb   × slic_1000_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9190 (fold=0.9511±0.0327) | OOF BalAcc=0.8056 | OOF F1=0.8071 | inf=4.70 ms | cv_time=96.2 s
+  [18/25] Running dtfd      × slic_1000_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9097 (fold=0.9578±0.0424) | OOF BalAcc=0.7222 | OOF F1=0.7152 | inf=6.07 ms | cv_time=84.5 s
+  [19/25] Running transmil  × slic_1000_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9282 (fold=0.9311±0.0560) | OOF BalAcc=0.7500 | OOF F1=0.7468 | inf=10.04 ms | cv_time=260.4 s
+  [20/25] Running mambamil  × slic_1000_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.8796 (fold=0.9367±0.0875) | OOF BalAcc=0.7222 | OOF F1=0.7254 | inf=22.85 ms | cv_time=378.1 s
+
+--- Loading spatially sorted bags for [slic_1500_centroid] ---
+  [21/25] Running abmil     × slic_1500_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9213 (fold=0.9467±0.0518) | OOF BalAcc=0.7778 | OOF F1=0.7819 | inf=6.43 ms | cv_time=81.5 s
+  [22/25] Running clam_sb   × slic_1500_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9016 (fold=0.9411±0.0329) | OOF BalAcc=0.7222 | OOF F1=0.7302 | inf=5.96 ms | cv_time=100.0 s
+  [23/25] Running dtfd      × slic_1500_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9005 (fold=0.9600±0.0389) | OOF BalAcc=0.7222 | OOF F1=0.7139 | inf=6.69 ms | cv_time=87.0 s
+  [24/25] Running transmil  × slic_1500_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.8438 (fold=0.9256±0.0331) | OOF BalAcc=0.5833 | OOF F1=0.5885 | inf=13.80 ms | cv_time=384.3 s
+  [25/25] Running mambamil  × slic_1500_centroid     (5-Fold × 40 ep)...
+    [OK] OOF AUC=0.9155 (fold=0.9300±0.0836) | OOF BalAcc=0.6944 | OOF F1=0.6943 | inf=29.73 ms | cv_time=533.3 s
+
+=== ALL DONE in 139.0 min! Report saved to: /Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/outputs/ablation_benchmark/ablation_report.md ===

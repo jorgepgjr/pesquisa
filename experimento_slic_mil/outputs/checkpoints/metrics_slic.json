@@ -1,0 +1,107 @@
+{
+  "experiment": "slic",
+  "extraction_mode": "centroid_crop",
+  "device": "mps (Apple Silicon GPU)",
+  "seed": 42,
+  "epochs": 40,
+  "best_epoch": 39,
+  "best_val_auc_roc_macro": 1.0,
+  "best_val_loss": 0.04152130025128523,
+  "test_auc_roc_macro": 0.7916666666666666,
+  "test_balanced_accuracy": 0.6666666666666666,
+  "test_macro_f1": 0.6555555555555556,
+  "test_loss": 1.4484529430046678,
+  "mean_instances_per_wsi": 493.1666666666667,
+  "std_instances_per_wsi": 8.744839748229937,
+  "test_mean_instances_per_wsi": 497.0,
+  "mean_extraction_time_sec": 12.41134078350539,
+  "mean_inference_time_ms": 2.8492013613382974,
+  "std_inference_time_ms": 0.09168876089073656,
+  "checkpoint_path": "/Users/jorgeperes/workspace/ufba/pesquisa/projeto-1/experimento_slic_mil/outputs/checkpoints/abmil_slic_best.pt",
+  "test_predictions": [
+    {
+      "slide_id": "TCGA-A3-3357-01Z-00-DX1.b85a8293-7b4f-4a8a-b799-77d7d7b39b3e",
+      "patient_id": "TCGA-A3-3357",
+      "true_label": "KIRC",
+      "true_idx": 0,
+      "pred_label": "KIRC",
+      "pred_idx": 0,
+      "probs": [
+        0.9729539752006531,
+        0.017132015898823738,
+        0.009913922287523746
+      ],
+      "n_instances": 493
+    },
+    {
+      "slide_id": "TCGA-A3-3323-01Z-00-DX1.8225cfd4-6b2c-48b8-bd78-fd574557b4e8",
+      "patient_id": "TCGA-A3-3323",
+      "true_label": "KIRC",
+      "true_idx": 0,
+      "pred_label": "KIRC",
+      "pred_idx": 0,
+      "probs": [
+        0.9652290940284729,
+        0.0057255844585597515,
+        0.02904532104730606
+      ],
+      "n_instances": 500
+    },
+    {
+      "slide_id": "TCGA-A4-A5DU-01Z-00-DX1.ACCD40B6-CC28-4E89-B9A9-9199F0541075",
+      "patient_id": "TCGA-A4-A5DU",
+      "true_label": "KIRP",
+      "true_idx": 1,
+      "pred_label": "KIRP",
+      "pred_idx": 1,
+      "probs": [
+        0.00436104042455554,
+        0.9944333434104919,
+        0.0012056449195370078
+      ],
+      "n_instances": 497
+    },
+    {
+      "slide_id": "TCGA-B3-8121-01Z-00-DX1.1F484841-E8CA-4783-B75A-7923A11D5BDA",
+      "patient_id": "TCGA-B3-8121",
+      "true_label": "KIRP",
+      "true_idx": 1,
+      "pred_label": "KICH",
+      "pred_idx": 2,
+      "probs": [
+        0.02788802608847618,
+        0.07723018527030945,
+        0.8948817253112793
+      ],
+      "n_instances": 495
+    },
+    {
+      "slide_id": "TCGA-NP-A5H7-01Z-00-DX1.3AEF89FD-4E13-433C-85D8-C8F9F9EA9EF3",
+      "patient_id": "TCGA-NP-A5H7",
+      "true_label": "KICH",
+      "true_idx": 2,
+      "pred_label": "KICH",
+      "pred_idx": 2,
+      "probs": [
+        0.007035103626549244,
+        0.000546814117114991,
+        0.9924180507659912
+      ],
+      "n_instances": 497
+    },
+    {
+      "slide_id": "TCGA-KN-8432-01Z-00-DX1.D4136A31-C2DC-432C-96FB-FD5EE47ECC0D",
+      "patient_id": "TCGA-KN-8432",
+      "true_label": "KICH",
+      "true_idx": 2,
+      "pred_label": "KIRC",
+      "pred_idx": 0,
+      "probs": [
+        0.9883145093917847,
+        0.009336475282907486,
+        0.0023490337189286947
+      ],
+      "n_instances": 500
+    }
+  ]
+}

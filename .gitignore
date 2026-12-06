@@ -15,6 +15,5 @@ wheels/
 # Large dataset slides, extracted features, and model checkpoints
 experimento_slic_mil/data/raw_wsi/*.svs
 experimento_slic_mil/data/raw_wsi/*.svs.part
-experimento_slic_mil/data/features_baseline/*.pt
-experimento_slic_mil/data/features_slic/*.pt
+experimento_slic_mil/data/features_*/*.pt
 experimento_slic_mil/outputs/checkpoints/*.pt

@@ -13,8 +13,15 @@ from pydantic import BaseModel, Field, field_validator
 
 
 def _detect_device() -> str:
-    """Detect CUDA GPU with safe CPU fallback."""
-    return "cuda" if torch.cuda.is_available() else "cpu"
+    """Detect CUDA GPU, Apple Silicon MPS GPU, or safe CPU fallback."""
+    env_override = os.getenv("SLIC_MIL_DEVICE")
+    if env_override is not None:
+        return env_override.strip().lower()
+    if torch.cuda.is_available():
+        return "cuda"
+    if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
 
 
 def _detect_batch_size(device: str) -> int:
@@ -198,4 +205,6 @@ def get_device_description() -> str:
         gpu_name = torch.cuda.get_device_name(0)
         vram_gb = torch.cuda.get_device_properties(0).total_memory / (1024**3)
         return f"cuda ({gpu_name}, {vram_gb:.1f} GB VRAM)"
+    if DEVICE == "mps" and hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
+        return "mps (Apple Silicon GPU)"
     return "cpu"
