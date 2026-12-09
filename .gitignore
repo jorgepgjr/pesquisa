@@ -17,3 +17,14 @@ experimento_slic_mil/data/raw_wsi/*.svs
 experimento_slic_mil/data/raw_wsi/*.svs.part
 experimento_slic_mil/data/features_*/*.pt
 experimento_slic_mil/outputs/checkpoints/*.pt
+
+# Private / institutional clinical datasets & derived samples (never commit to public repo)
+experimento_slic_mil/data_apol1/
+experimento_slic_mil/outputs/apol1_sample/
+*.tif
+*.tiff
+
+# Secrets and local environment files
+.env
+.env.*
+*token*
