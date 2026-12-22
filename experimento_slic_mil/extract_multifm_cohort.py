@@ -51,20 +51,51 @@ def utc_now_iso() -> str:
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
+def smb_retry(fn, desc: str = "SMB I/O", max_retries: int = 8, base_sleep: float = 5.0):
+    """Retry transient CIFS/SMB errors (e.g., Errno 112 Host is down / Errno 116 Stale handle)."""
+    last_exc: Exception | None = None
+    for attempt in range(1, max_retries + 1):
+        try:
+            return fn()
+        except OSError as exc:
+            last_exc = exc
+            if attempt == max_retries:
+                break
+            wait = min(60.0, base_sleep * (2 ** min(attempt - 1, 4)))
+            print(
+                f"  [WARN] Transient {desc} error (attempt {attempt}/{max_retries}): {exc} — retrying in {wait:.0f}s...",
+                flush=True,
+            )
+            time.sleep(wait)
+    assert last_exc is not None
+    raise last_exc
+
+
 def atomic_torch_save(payload: dict[str, Any], dest: Path) -> None:
-    """Write a PyTorch .pt file atomically via a temporary sibling file."""
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(".pt.tmp")
-    tmp.unlink(missing_ok=True)
-    torch.save(payload, tmp)
-    tmp.replace(dest)
+    """Write a PyTorch .pt file atomically via a temporary sibling file (SMB-resilient)."""
+    def _do() -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".pt.tmp")
+        tmp.unlink(missing_ok=True)
+        torch.save(payload, tmp)
+        tmp.replace(dest)
+
+    smb_retry(_do, desc=f"torch.save({dest.name})")
 
 
-def atomic_json_save(payload: dict[str, Any], dest: Path) -> None:
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    tmp = dest.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
-    tmp.replace(dest)
+def atomic_json_save(payload: dict[str, Any], dest: Path, ignore_errors: bool = False) -> None:
+    def _do() -> None:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        tmp = dest.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+        tmp.replace(dest)
+
+    try:
+        smb_retry(_do, desc=f"json.save({dest.name})")
+    except Exception as exc:
+        if not ignore_errors:
+            raise
+        print(f"  [WARN] Could not update {dest.name} after retries: {exc}", flush=True)
 
 
 def is_valid_pt_file(path: Path) -> bool:
@@ -225,12 +256,12 @@ def _apply_clahe_rgb(rgb: np.ndarray) -> np.ndarray:
 def compute_isec_coords(
     low_data: LowResSlideData,
     patch_size: int = 224,
-    k_init: float = 0.10,
-    f_order: int = 11,
-    step: float = 0.05,
+    k_init: float = 0.05,
+    f_order: int = 9,
+    step: float = 0.03,
     nit: int = 6,
-    area_threshold: int = 80,
-    use_clahe: bool = False,
+    area_threshold: int = 60,
+    use_clahe: bool = True,
     min_area_ratio: float = 0.15,
 ) -> tuple[np.ndarray, dict[str, Any]]:
     """Run ISEC superpixels on tissue_mask and return 20x centroid crop coordinates."""
@@ -292,7 +323,7 @@ class SlidePrefetcher:
         if self.stage_dir is None:
             return src_path, False, 0.0
 
-        file_size = src_path.stat().st_size
+        file_size = int(smb_retry(lambda: src_path.stat().st_size, desc=f"stat({src_path.name})"))
         free_bytes = shutil.disk_usage(self.stage_dir).free
         if free_bytes < max(self.min_free_bytes, file_size + 4 * 1024**3):
             print(
@@ -304,10 +335,14 @@ class SlidePrefetcher:
 
         dest = self.stage_dir / src_path.name
         part = self.stage_dir / f"{src_path.name}.part"
-        part.unlink(missing_ok=True)
-        with src_path.open("rb") as f_in, part.open("wb") as f_out:
-            shutil.copyfileobj(f_in, f_out, length=4 * 1024 * 1024)
-        part.replace(dest)
+
+        def _copy() -> None:
+            part.unlink(missing_ok=True)
+            with src_path.open("rb") as f_in, part.open("wb") as f_out:
+                shutil.copyfileobj(f_in, f_out, length=4 * 1024 * 1024)
+            part.replace(dest)
+
+        smb_retry(_copy, desc=f"stage({src_path.name})")
         return dest, True, time.perf_counter() - t0
 
     def submit(self, src_path: Path) -> Future[tuple[Path, bool, float]] | None:
@@ -530,6 +565,7 @@ def run_extraction(args: argparse.Namespace) -> None:
                 "failed_slides": [],
             },
             status_path,
+            ignore_errors=True,
         )
         print(f"[{args.cohort}] Nothing pending — all slides already extracted!", flush=True)
         return
@@ -577,6 +613,7 @@ def run_extraction(args: argparse.Namespace) -> None:
                 "failed_slides": failed_slides[:20],
             },
             status_path,
+            ignore_errors=True,
         )
 
     _write_status("running", pending_records[0][0]["slide_id"])
@@ -590,14 +627,12 @@ def run_extraction(args: argparse.Namespace) -> None:
             filename = str(rec["filename"])
             src_path = args.raw_dir / filename
             t_slide = time.perf_counter()
+            local_path = src_path
+            is_staged = False
+            stage_sec = 0.0
 
-            # Wait for current slide to be staged
-            if next_fut is not None:
-                local_path, is_staged, stage_sec = next_fut.result()
-            else:
-                local_path, is_staged, stage_sec = src_path, False, 0.0
-
-            # Immediately start prefetching next slide while we process current slide
+            # Start prefetching next slide right away
+            cur_fut = next_fut
             if idx + 1 < len(pending_records):
                 next_src = args.raw_dir / str(pending_records[idx + 1][0]["filename"])
                 next_fut = prefetcher.submit(next_src)
@@ -607,6 +642,9 @@ def run_extraction(args: argparse.Namespace) -> None:
             _write_status("running", slide_id)
 
             try:
+                if cur_fut is not None:
+                    local_path, is_staged, stage_sec = cur_fut.result()
+
                 if not local_path.is_file():
                     raise FileNotFoundError(f"WSI not found: {local_path}")
 
@@ -718,12 +756,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--slic-segments", type=int, default=500)
     parser.add_argument("--slic-compactness", type=float, default=10.0)
     parser.add_argument("--min-area-ratio", type=float, default=0.15)
-    parser.add_argument("--isec-k-init", type=float, default=0.10)
-    parser.add_argument("--isec-f-order", type=int, default=11)
-    parser.add_argument("--isec-step", type=float, default=0.05)
+    parser.add_argument("--isec-k-init", type=float, default=0.05)
+    parser.add_argument("--isec-f-order", type=int, default=9)
+    parser.add_argument("--isec-step", type=float, default=0.03)
     parser.add_argument("--isec-nit", type=int, default=6)
-    parser.add_argument("--isec-area-threshold", type=int, default=80)
-    parser.add_argument("--isec-clahe", action="store_true")
+    parser.add_argument("--isec-area-threshold", type=int, default=60)
+    parser.add_argument("--isec-clahe", action=argparse.BooleanOptionalAction, default=True)
     parser.add_argument("--stage-dir", type=Path, default=Path("/tmp/wsi_extract_stage"))
     parser.add_argument("--min-free-gb", type=float, default=8.0)
     parser.add_argument("--io-threads", type=int, default=8)
